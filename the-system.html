@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>המערכת שמחליפה את הסוכנות הרגילה — Share Digital</title>
+    <meta name="description" content="גלה את מערכת השיווק המלאה של Share Digital — אינטגרציה של google local service ads, מעקב המרות מדויק, ואוטומציה שממקסמת כל ליד. זה לא פרסום, זה מנוע הכנסות.">
+    <meta name="keywords" content="google local services, google local service ads, facebook ads manager, מערכת שיווק דיגיטלי, אוטומציה שיווקית">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Zappy Analytics -->
+<script>
+(function() {
+  'use strict';
+  
+  // Configuration
+  var config = {
+    websiteId: 'b9586863-8081-4550-846d-79e7409023cc',
+    apiUrl: 'https://api.zappy5.com/api/analytics/track',
+    sessionDuration: 30 * 60 * 1000, // 30 minutes
+    visitorDuration: 30 * 24 * 60 * 60 * 1000, // 30 days
+    trackPageViews: true,
+    trackClicks: true,
+    trackFormSubmissions: true
+  };
+  
+  // Generate or retrieve persistent visitor ID (30 days)
+  function getVisitorId() {
+    var visitorKey = 'zappy_visitor_' + config.websiteId;
+    var visitor = null;
+    
+    try {
+      visitor = localStorage.getItem(visitorKey);
+      if (visitor) {
+        var visitorData = JSON.parse(visitor);
+        var now = Date.now();
+        
+        // Check if visitor ID is still valid (30 days)
+        if (now - visitorData.created < config.visitorDuration) {
+          // Update last seen timestamp
+          visitorData.lastSeen = now;
+          localStorage.setItem(visitorKey, JSON.stringify(visitorData));
+          return visitorData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: LocalStorage not available');
+    }
+    
+    // Generate new visitor ID
+    var newVisitorId = 'zv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      localStorage.setItem(visitorKey, JSON.stringify({
+        id: newVisitorId,
+        created: Date.now(),
+        lastSeen: Date.now()
+      }));
+    } catch (e) {
+      // Continue without local storage
+    }
+    
+    return newVisitorId;
+  }
+  
+  // Generate or retrieve session ID (30 minutes)
+  function getSessionId() {
+    var sessionKey = 'zappy_session_' + config.websiteId;
+    var session = null;
+    
+    try {
+      session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        var sessionData = JSON.parse(session);
+        var now = Date.now();
+        
+        // Check if session is still valid
+        if (now - sessionData.timestamp < config.sessionDuration) {
+          // Update timestamp
+          sessionData.timestamp = now;
+          sessionStorage.setItem(sessionKey, JSON.stringify(sessionData));
+          return sessionData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: SessionStorage not available');
+    }
+    
+    // Generate new session ID
+    var newSessionId = 'zs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        id: newSessionId,
+        timestamp: Date.now()
+      }));
+    } catch (e) {
+      // Continue without session storage
+    }
+    
+    return newSessionId;
+  }
+  
+  var visitorId = getVisitorId();
+  var sessionId = getSessionId();
+  
+  // Track an event
+  function trackEvent(eventType, data) {
+    data = data || {};
+    
+    var eventData = {
+      website_id: config.websiteId,
+      event_type: eventType,
+      page_path: window.location.pathname,
+      referrer: document.referrer || 'direct',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      metadata: data
+    };
+    
+    // Use sendBeacon if available (better for page unload events)
+    if (navigator.sendBeacon) {
+      var blob = new Blob([JSON.stringify(eventData)], { type: 'application/json' });
+      navigator.sendBeacon(config.apiUrl, blob);
+    } else {
+      // Fallback to fetch
+      fetch(config.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventData),
+        keepalive: true
+      }).catch(function(error) {
+        console.warn('Zappy Analytics: Failed to track event', error);
+      });
+    }
+  }
+  
+  // Track page view
+  if (config.trackPageViews) {
+    trackEvent('pageview', {
+      title: document.title,
+      url: window.location.href
+    });
+  }
+  
+  // Track clicks on important elements
+  if (config.trackClicks) {
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      
+      // Track button clicks (counted as actions)
+      if (target.tagName === 'BUTTON' || target.closest('button')) {
+        var button = target.tagName === 'BUTTON' ? target : target.closest('button');
+        trackEvent('click', {
+          element: 'button',
+          text: button.textContent.trim().substring(0, 100),
+          id: button.id || null,
+          class: button.className || null
+        });
+      }
+      
+      // Track link clicks (navigation - not counted as actions)
+      else if (target.tagName === 'A' || target.closest('a')) {
+        var link = target.tagName === 'A' ? target : target.closest('a');
+        trackEvent('navigation', {
+          element: 'link',
+          text: link.textContent.trim().substring(0, 100),
+          href: link.href,
+          external: link.hostname !== window.location.hostname
+        });
+      }
+    }, true);
+  }
+  
+  // Track form submissions
+  if (config.trackFormSubmissions) {
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      
+      trackEvent('form_submit', {
+        form_id: form.id || null,
+        form_name: form.name || null,
+        form_action: form.action || null,
+        form_method: form.method || 'GET'
+      });
+    }, true);
+  }
+  
+  // Track time on page (send on page unload)
+  var pageLoadTime = Date.now();
+  
+  window.addEventListener('beforeunload', function() {
+    var timeOnPage = Math.floor((Date.now() - pageLoadTime) / 1000); // in seconds
+    
+    trackEvent('page_unload', {
+      time_on_page: timeOnPage,
+      page_path: window.location.pathname
+    });
+  });
+  
+  // Expose tracking function globally for custom events
+  window.zappyAnalytics = {
+    track: trackEvent,
+    getVisitorId: function() { return visitorId; },
+    getSessionId: function() { return sessionId; }
+  };
+  
+})();
+</script>
+<!-- End Zappy Analytics -->
+    <meta property="og:title" content="המערכת שמחליפה את הסוכנות הרגילה — Share Digital">
+    <meta property="og:description" content="גלה את מערכת השיווק המלאה של Share Digital — אינטגרציה של google local service ads, מעקב המרות מדויק, ואוטומציה שממקסמת כל ליד. זה לא פרסום, זה מנוע הכנסות.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="המערכת שמחליפה את הסוכנות הרגילה — Share Digital">
+    <meta name="twitter:description" content="גלה את מערכת השיווק המלאה של Share Digital — אינטגרציה של google local service ads, מעקב המרות מדויק, ואוטומציה שממקסמת כל ליד. זה לא פרסום, זה מנוע הכנסות.">
+    <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Cookie Consent -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.css">
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.umd.js"></script>
+    <!-- Mickidum Accessibility Toolbar -->
+    <script src="https://cdn.jsdelivr.net/gh/mickidum/acc_toolbar/acctoolbar/acctoolbar.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style id="zappy-dropdown-submenu-styles">
+      /* ========== DESKTOP DROPDOWN SUBMENU STYLES ========== */
+      /* Base styles for dropdown submenus - parent must be positioned */
+      .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { position: relative; }
+      /* Submenu base - hidden by default */
+      .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { display: block !important; position: absolute !important; top: 100%; left: 0; min-width: 220px; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); padding: 8px 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; z-index: 1000; list-style: none; pointer-events: none; }
+      /* CRITICAL: Desktop hover styles to show dropdown */
+      .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Submenu item styling */
+      .sub-menu li { list-style: none; margin: 0; padding: 0; }
+      .sub-menu a { display: block !important; padding: 10px 16px !important; color: var(--text-dark, #333) !important; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+      .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+      [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 10px !important; padding-right: 28px !important; }
+      .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+      .sub-menu a:hover { background-color: #f5f5f5; }
+      /* RTL (Hebrew/Arabic) dropdown positioning */
+      [dir="rtl"] .nav-menu .sub-menu, [dir="rtl"] nav .sub-menu, [dir="rtl"] .navbar .sub-menu, html[lang="he"] .nav-menu .sub-menu, html[lang="he"] nav .sub-menu, html[lang="he"] .navbar .sub-menu, html[lang="ar"] .nav-menu .sub-menu, html[lang="ar"] nav .sub-menu, html[lang="ar"] .navbar .sub-menu { left: auto !important; right: 0 !important; }
+      /* Hide empty dropdown menus (exclude catalog sub-menus that use <a> children instead of <li>) */
+      .sub-menu:empty, .sub-menu:not(:has(li:not(.zappy-hidden-menu-item))):not(:has(> a)), .sub-menu:not(:has(li)):not(:has(> a)) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      /* Desktop: show submenu on Menu Group hover */
+      li:has(.menu-group-title):hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Menu Group title styling */
+      .nav-menu > li > .menu-group-title, #navMenu > li > .menu-group-title { display: inline-block; padding: 0.5rem 1rem; cursor: default; user-select: none; }
+      
+      /* ========== MOBILE SUBMENU STYLES ========== */
+      @media (max-width: 768px) {
+        .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { position: static !important; transform: none !important; box-shadow: none !important; background: transparent !important; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; padding: 0 !important; border-radius: 0 !important; }
+        .navbar .sub-menu.mobile-expanded, .nav-menu .sub-menu.mobile-expanded, #navMenu .sub-menu.mobile-expanded { max-height: none !important; overflow-y: visible !important; opacity: 1 !important; visibility: visible !important; padding: 8px 0 8px 16px !important; }
+        [dir="rtl"] .sub-menu.mobile-expanded, html[lang="he"] .sub-menu.mobile-expanded { padding: 8px 16px 8px 0 !important; }
+        /* Disable hover behavior on mobile */
+        .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 0; visibility: hidden; pointer-events: none; }
+        .nav-menu li > .sub-menu.mobile-expanded, nav li > .sub-menu.mobile-expanded, .navbar li > .sub-menu.mobile-expanded, #navMenu li > .sub-menu.mobile-expanded { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+        .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; position: relative !important; min-height: 44px !important; }
+        .nav-menu li:has(.sub-menu) > a, nav li:has(.sub-menu) > a, .navbar li:has(.sub-menu) > a, #navMenu li:has(.sub-menu) > a { flex: 1 !important; min-width: 0 !important; }
+        .nav-menu li:has(.sub-menu) > .menu-group-title, nav li:has(.sub-menu) > .menu-group-title, .navbar li:has(.sub-menu) > .menu-group-title, #navMenu li:has(.sub-menu) > .menu-group-title { flex: 1 !important; min-width: 0 !important; padding: 0 !important; line-height: inherit !important; }
+        .nav-menu li:has(.sub-menu) > .sub-menu, nav li:has(.sub-menu) > .sub-menu, .navbar li:has(.sub-menu) > .sub-menu, #navMenu li:has(.sub-menu) > .sub-menu { flex-basis: 100% !important; width: 100% !important; }
+        .nav-menu li:has(.sub-menu) > a [class*="chevron"], .nav-menu li:has(.sub-menu) > a [class*="arrow"], .nav-menu li:has(.sub-menu) > a .fa-chevron-down, .nav-menu li:has(.sub-menu) > a .fa-angle-down, nav li:has(.sub-menu) > a [class*="chevron"], nav li:has(.sub-menu) > a [class*="arrow"], #navMenu li:has(.sub-menu) > a [class*="chevron"], #navMenu li:has(.sub-menu) > a [class*="arrow"] { display: none !important; visibility: hidden !important; }
+        .mobile-submenu-toggle { display: flex !important; align-items: center !important; justify-content: center !important; width: 44px !important; height: auto !important; background: transparent !important; border: none !important; cursor: pointer !important; color: var(--text-light) !important; position: static !important; flex-shrink: 0 !important; align-self: stretch !important; z-index: 2 !important; padding: 0 !important; margin: 0 !important; }
+        .mobile-submenu-toggle::after { content: '' !important; width: 0 !important; height: 0 !important; border-left: 6px solid transparent !important; border-right: 6px solid transparent !important; border-top: 7px solid currentColor !important; transition: transform 0.3s ease !important; }
+        .mobile-submenu-toggle.expanded::after { transform: rotate(180deg) !important; }
+        .sub-menu a { padding: 10px 0 !important; display: block !important; color: var(--text-light) !important; white-space: normal !important; }
+        .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+        [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 0 !important; padding-right: 28px !important; }
+        .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+        .nav-menu.active, #navMenu.active { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+        .navbar .sub-menu li a, nav.navbar .sub-menu li a, .zappy-products-dropdown .sub-menu a { color: var(--text-light) !important; }
+      }
+      @media (min-width: 769px) { .mobile-submenu-toggle { display: none !important; } }
+    </style>
+
+    <style id="zappy-widget-visibility">
+      html[dir="rtl"] .whatsapp-float { right: 20px !important; left: auto !important; }
+      html[dir="ltr"] .whatsapp-float, html:not([dir]) .whatsapp-float { left: 20px !important; right: auto !important; }
+      html[dir="rtl"] #mic-access-tool-general-button, html[dir="rtl"] .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="rtl"] ._access-icon { left: 20px !important; right: auto !important; }
+      html[dir="ltr"] #mic-access-tool-general-button, html[dir="ltr"] .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="ltr"] ._access-icon,
+      html:not([dir]) #mic-access-tool-general-button, html:not([dir]) .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool #mic-access-tool-general-button,
+      html:not([dir]) ._access-icon { right: 20px !important; left: auto !important; }
+      @media (max-width: 768px) { .whatsapp-float { display: flex !important; } }
+      @media (min-width: 769px) { .whatsapp-float { display: flex !important; } }
+      @media (max-width: 768px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box, .mic-access-tool-box, #mic-init-access-tool #mic-access-tool-box,
+        div[id*="mic-access-tool-box"], ._access-menu {
+          visibility: hidden; opacity: 0; pointer-events: auto !important;
+        }
+      }
+      @media (min-width: 769px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box, .mic-access-tool-box, #mic-init-access-tool #mic-access-tool-box,
+        div[id*="mic-access-tool-box"], ._access-menu {
+          visibility: hidden; opacity: 0; pointer-events: auto !important;
+        }
+      }
+    </style>
+</head>
+<body>
+
+  <nav class="navbar" dir="rtl">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+    <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <svg class="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display: none;">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button class="phone-header-btn" data-phone="[business_phone]" aria-label="Call">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+  </button>
+
+  <div class="nav-container">
+    <div class="nav-right-group"><div class="nav-brand">
+      <a href="/" class="logo-link">
+        <img src="/assets/share-digital-digital-marketing-performance-marketing-logo.webp" alt="Share Digital" class="logo">
+      </a>
+    </div><ul class="nav-menu" id="navMenu"><li><a href="/">דף הבית</a></li><li><a href="/the-system">המערכת</a></li><li><a href="/results">תוצאות</a></li></ul></div>
+
+    
+
+    <div class="nav-cta-container">
+      <a href="/contact" class="nav-cta-btn">צור קשר</a>
+    </div>
+  </div>
+</nav>
+<script>
+
+// Navbar Mobile Menu Toggle and Contrast Fix
+(function() {
+  // Use 'load' event instead of 'DOMContentLoaded' to ensure we run AFTER all other scripts
+  window.addEventListener('load', function() {
+    
+    // FIX MOBILE BUTTON CONTRAST
+    // Detect navbar background color and apply contrasting color to mobile buttons
+    const navbar = document.querySelector('.navbar, nav, header');
+    if (!navbar) {
+      console.log('[Navbar] Navbar element not found');
+      return;
+    }
+    
+    // DECLARE VARIABLES EARLY to avoid Temporal Dead Zone errors
+    // These are used in multiple places below
+    let mobileToggle = document.getElementById('mobileToggle') ||
+                       document.querySelector('.mobile-toggle') ||
+                       document.querySelector('.hamburger') ||
+                       document.querySelector('.hamburger-menu') ||
+                       document.querySelector('.menu-toggle') ||
+                       document.querySelector('.burger-menu') ||
+                       document.querySelector('[aria-label="Menu"]') ||
+                       document.querySelector('[aria-label="תפריט"]');
+    
+    const phoneBtn = document.querySelector('.phone-header-btn');
+    
+    const computedStyle = window.getComputedStyle(navbar);
+    let bgColor = computedStyle.backgroundColor;
+    
+    console.log('[Navbar] Initial navbar background:', bgColor);
+    
+    // Check if background is transparent or rgba with 0 alpha
+    const isTransparent = bgColor === 'transparent' || 
+                         bgColor === 'rgba(0, 0, 0, 0)' ||
+                         (bgColor.startsWith('rgba') && bgColor.includes(', 0)'));
+    
+    if (isTransparent) {
+      // Check for background-image or gradient
+      const bgImage = computedStyle.backgroundImage;
+      if (bgImage && bgImage !== 'none') {
+        console.log('[Navbar] Navbar has background image/gradient, using dark text');
+        bgColor = 'rgb(240, 240, 240)'; // Assume light background
+      } else {
+        // Transparent navbar - check body background
+        const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+        console.log('[Navbar] Navbar transparent, using body background:', bodyBg);
+        bgColor = bodyBg;
+      }
+    }
+    
+    // Calculate luminance to determine if background is light or dark
+    const rgb = bgColor.match(/\d+/g);
+    if (rgb && rgb.length >= 3) {
+      const r = parseInt(rgb[0]);
+      const g = parseInt(rgb[1]);
+      const b = parseInt(rgb[2]);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      
+      // Mobile button colors are set by Claude's AI-generated CSS (same as .nav-menu a)
+      // No dynamic color overrides needed - colors come from the generated navbar CSS
+      console.log('[Navbar] Mobile button colors preserved from Claude CSS (luminance:', luminance.toFixed(2) + ')');
+      
+      // FIX ICON SIZES - Ensure SVGs are properly sized and visible
+      // INJECT CRITICAL CSS TO OVERRIDE ANY CONFLICTING RULES
+      const criticalCSS = document.createElement('style');
+      criticalCSS.id = 'zappy-mobile-nav-fix';
+      const htmlLang = document.documentElement.lang || 'en';
+      const htmlDir = document.documentElement.dir || 'ltr';
+      // Check both dir attribute AND lang for RTL detection
+      // dir="rtl" is the most reliable indicator
+      const isRTL = htmlDir === 'rtl' || htmlLang === 'he' || htmlLang === 'ar';
+      
+      criticalCSS.textContent = `
+        /* Hide mobile buttons on desktop, show only on mobile */
+        @media (min-width: 769px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            display: none !important;
+          }
+        }
+        
+        /* Show and position mobile buttons correctly on mobile */
+        @media (max-width: 768px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            background: none !important;
+            color: var(--nav-text, var(--text-light)) !important;
+          }
+          
+          /* LTR positioning (default): hamburger LEFT, phone RIGHT */
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .mobile-toggle,
+          html[dir="ltr"] .mobile-toggle {
+            left: 12px !important;
+            right: auto !important;
+          }
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .phone-header-btn,
+          html[dir="ltr"] .phone-header-btn {
+            right: 12px !important;
+            left: auto !important;
+          }
+          
+          /* RTL positioning: hamburger RIGHT, phone LEFT */
+          html[dir="rtl"] .mobile-toggle,
+          html[lang="he"] .mobile-toggle,
+          html[lang="ar"] .mobile-toggle {
+            right: 12px !important;
+            left: auto !important;
+          }
+          html[dir="rtl"] .phone-header-btn,
+          html[lang="he"] .phone-header-btn,
+          html[lang="ar"] .phone-header-btn {
+            left: 12px !important;
+            right: auto !important;
+          }
+          
+          /* CRITICAL: Ensure nav-container has min-height on mobile */
+          /* All children are positioned absolutely/fixed on mobile, so height:auto collapses to 0 */
+          .nav-container {
+            min-height: 70px !important;
+            position: relative !important;
+          }
+          
+          /* Ensure SVG icons are properly sized and inherit color */
+          .mobile-toggle svg,
+          .phone-header-btn svg {
+            width: 24px !important;
+            height: 24px !important;
+            /* Don't force display - let JavaScript control hamburger/close toggle */
+          }
+          
+          /* Reset nav-cta-container on mobile - remove desktop box-shadow/padding */
+          /* that creates a visible ghost box when CTA button is hidden */
+          .nav-cta-container {
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          
+          /* Hide nav-cta-container entirely on mobile when there's no lang-switcher */
+          /* (only the CTA button is inside, and it's hidden on mobile) */
+          .nav-cta-container:not(:has(.lang-switcher)) {
+            display: none !important;
+          }
+          
+          /* CRITICAL: Prevent hero image fade gradient from bleeding over headline text */
+          /* The .image-fade-gradient has bottom: -30px (extends below parent) */
+          /* On mobile stacked layout, this overlaps the h1 text below the image */
+          .hero-image-column {
+            overflow: hidden !important;
+          }
+          .image-fade-gradient {
+            bottom: 0 !important;
+          }
+          
+          /* Hide desktop language switcher on mobile - hamburger menu handles it */
+          /* High specificity to override stored CSS */
+          .lang-switcher,
+          .nav-cta-container .lang-switcher,
+          .nav-container .lang-switcher,
+          .navbar .lang-switcher,
+          .navbar .nav-cta-container .lang-switcher {
+            display: none !important;
+          }
+        }
+      `;
+      
+      // Remove existing fix if present and inject new one
+      const existing = document.getElementById('zappy-mobile-nav-fix');
+      if (existing) existing.remove();
+      document.head.appendChild(criticalCSS);
+      
+      console.log('[Navbar] Critical CSS injected for mobile nav positioning');
+      
+      // ONLY apply inline positioning styles on mobile viewport
+      // On desktop, the CSS handles hiding these buttons with display: none
+      // Inline styles were breaking desktop layout by overriding CSS
+      const isMobileViewport = window.innerWidth <= 768;
+      
+      if (mobileToggle) {
+        // Icon sizing applies to all viewports for consistency
+        const hamburgerIcon = mobileToggle.querySelector('.hamburger-icon');
+        const closeIcon = mobileToggle.querySelector('.close-icon');
+        
+        if (hamburgerIcon) {
+          hamburgerIcon.style.setProperty('width', '24px', 'important');
+          hamburgerIcon.style.setProperty('height', '24px', 'important');
+          hamburgerIcon.style.setProperty('display', 'block', 'important'); // Show hamburger by default
+        }
+        if (closeIcon) {
+          closeIcon.style.setProperty('width', '24px', 'important');
+          closeIcon.style.setProperty('height', '24px', 'important');
+          closeIcon.style.setProperty('display', 'none', 'important'); // Hide close icon by default
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          mobileToggle.style.setProperty('position', 'absolute', 'important');
+          mobileToggle.style.setProperty('top', '50%', 'important');
+          mobileToggle.style.setProperty('transform', 'translateY(-50%)', 'important');
+          mobileToggle.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          
+          console.log('[Navbar] Mobile toggle positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          mobileToggle.style.removeProperty('position');
+          mobileToggle.style.removeProperty('top');
+          mobileToggle.style.removeProperty('transform');
+          mobileToggle.style.removeProperty('z-index');
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared mobile toggle inline positioning');
+        }
+      }
+      
+      if (phoneBtn) {
+        // Icon sizing applies to all viewports
+        const phoneIcon = phoneBtn.querySelector('svg');
+        if (phoneIcon) {
+          phoneIcon.style.width = '24px';
+          phoneIcon.style.height = '24px';
+          phoneIcon.setAttribute('width', '24');
+          phoneIcon.setAttribute('height', '24');
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          phoneBtn.style.setProperty('position', 'absolute', 'important');
+          phoneBtn.style.setProperty('top', '50%', 'important');
+          phoneBtn.style.setProperty('transform', 'translateY(-50%)', 'important');
+          phoneBtn.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          
+          console.log('[Navbar] Phone button positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          phoneBtn.style.removeProperty('position');
+          phoneBtn.style.removeProperty('top');
+          phoneBtn.style.removeProperty('transform');
+          phoneBtn.style.removeProperty('z-index');
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared phone button inline positioning');
+        }
+      }
+    } else {
+      console.log('[Navbar] Could not parse background color:', bgColor);
+    }
+    
+    // MOBILE MENU TOGGLE
+    // Re-query in case DOM changed (mobileToggle already declared at top of function)
+    mobileToggle = document.getElementById('mobileToggle') ||
+                   document.querySelector('.mobile-toggle') ||
+                   document.querySelector('.hamburger') ||
+                   document.querySelector('.hamburger-menu') ||
+                   document.querySelector('.menu-toggle') ||
+                   document.querySelector('.burger-menu') ||
+                   document.querySelector('[aria-label="Menu"]') ||
+                   document.querySelector('[aria-label="תפריט"]');
+    
+    // EXPANDED SEARCH: Find nav menu by ID or class
+    const navMenu = document.getElementById('navMenu') ||
+                  document.querySelector('.nav-menu') ||
+                  document.querySelector('.nav-links') ||
+                  document.querySelector('nav ul:not(.submenu)');
+    
+    if (!mobileToggle || !navMenu) {
+      console.log('[Navbar] Mobile toggle or menu not found:', { toggle: !!mobileToggle, menu: !!navMenu });
+      return;
+    }
+    
+    // Ensure navMenu has ID for CSS targeting
+    if (!navMenu.id) {
+      navMenu.id = 'navMenu';
+    }
+    
+    console.log('[Navbar] Initializing mobile menu...');
+    
+    // Remove any existing event listeners by cloning the button
+    const newToggle = mobileToggle.cloneNode(true);
+    mobileToggle.parentNode.replaceChild(newToggle, mobileToggle);
+    
+    // Toggle menu on button click - use newToggle now
+    newToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const hamburgerIcon = this.querySelector('.hamburger-icon');
+      const closeIcon = this.querySelector('.close-icon');
+      const isActive = navMenu.classList.contains('active');
+      
+      if (isActive) {
+        // Close menu
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed');
+      } else {
+        // Open menu
+        navMenu.classList.add('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'none', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'block', 'important');
+        document.body.style.overflow = 'hidden';
+        console.log('[Navbar] Menu opened');
+      }
+    });
+    
+    // Close menu when clicking nav links (but NOT dropdown toggles)
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        // Don't close if it's a dropdown child (unless it's a real navigation link)
+        if (this.getAttribute('href') === '#') return;
+        
+        const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+        const closeIcon = newToggle.querySelector('.close-icon');
+        
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed (link clicked)');
+      });
+    });
+    
+    // DROPDOWN MENU TOGGLE (for mobile and touch devices)
+    var dropdownToggles = navMenu.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function(toggle) {
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = this.closest('.nav-dropdown');
+        if (!parent) return;
+        
+        // Close other open dropdowns at the same level
+        var siblings = parent.parentNode.querySelectorAll('.nav-dropdown.open');
+        siblings.forEach(function(sib) {
+          if (sib !== parent) sib.classList.remove('open');
+        });
+        
+        parent.classList.toggle('open');
+        console.log('[Navbar] Dropdown toggled:', parent.classList.contains('open') ? 'open' : 'closed');
+      });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-dropdown')) {
+        var openDropdowns = document.querySelectorAll('.nav-dropdown.open');
+        openDropdowns.forEach(function(dd) { dd.classList.remove('open'); });
+      }
+    });
+    
+    console.log('[Navbar] Dropdown handlers initialized for ' + dropdownToggles.length + ' dropdowns');
+    
+    // Phone button functionality (phoneBtn already declared at top of function)
+    if (phoneBtn) {
+      phoneBtn.addEventListener('click', function() {
+        // Get phone number from placeholder in page or use default
+        const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+        const phoneNumber = phoneLinks.length > 0 
+          ? phoneLinks[0].getAttribute('href').replace('tel:', '')
+          : '[business_phone]';
+        
+        window.location.href = 'tel:' + phoneNumber;
+        console.log('[Navbar] Phone button clicked');
+      });
+    }
+    
+    console.log('[Navbar] Mobile menu initialized successfully');
+    
+    // WhatsApp button visibility is now controlled via CSS (siteSettings).
+    // No JS-based desktop hiding — the button is visible on both mobile and desktop by default.
+  });
+})();
+
+</script>
+  
+  <main>
+    <section class="the-system-intro-section" data-layout-spec="המערכת-intro" dir="rtl">
+  <!-- Dot grid decorative background -->
+  <div class="tsi-dot-grid" aria-hidden="true"></div>
+
+  <div class="tsi-container">
+    <!-- Content Column (START = RIGHT in RTL) -->
+    <div class="tsi-content">
+      <span class="tsi-eyebrow">מערכת ההכנסות של Share Digital</span>
+      <h1 class="tsi-heading">לא סוכנות שיווק.<br><span class="tsi-heading-accent">מערכת הכנסות שלמה.</span></h1>
+      <p class="tsi-body">Share Digital בנויה עבור בעלי עסקים בתחום שירותי הבית והקבלנים שצריכים צמיחה מדידה — לא הבטחות ריקות. אנחנו מקימים תשתית שיווקית מלאה שמייצרת לידים, עוקבת אחר כל שקל ומייעלת את תהליך הסגירה מקצה לקצה.</p>
+
+      <ul class="tsi-outcomes" role="list">
+        <li class="tsi-outcome-item">
+          <span class="tsi-outcome-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="8" stroke="#00D4FF" stroke-width="1.5"></circle><path d="M5.5 9L7.8 11.5L12.5 6.5" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <div class="tsi-outcome-text">
+            <strong>זרימת לידים עקבית</strong>
+            <span>Google Ads ו-Facebook Ads מכוונים לפניות בעלות כוונת רכישה גבוהה</span>
+          </div>
+        </li>
+        <li class="tsi-outcome-item">
+          <span class="tsi-outcome-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="8" stroke="#00D4FF" stroke-width="1.5"></circle><path d="M5.5 9L7.8 11.5L12.5 6.5" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <div class="tsi-outcome-text">
+            <strong>שקיפות מלאה בנתונים</strong>
+            <span>מעקב אטריביוציה מדויק — אתה יודע בדיוק מאיפה מגיע כל ליד</span>
+          </div>
+        </li>
+        <li class="tsi-outcome-item">
+          <span class="tsi-outcome-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="8" stroke="#00D4FF" stroke-width="1.5"></circle><path d="M5.5 9L7.8 11.5L12.5 6.5" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <div class="tsi-outcome-text">
+            <strong>מעקב ואוטומציה של לידים</strong>
+            <span>CRM משולב עם follow-up אוטומטי שלא מאפשר לשום ליד לאבד</span>
+          </div>
+        </li>
+        <li class="tsi-outcome-item">
+          <span class="tsi-outcome-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="8" stroke="#00D4FF" stroke-width="1.5"></circle><path d="M5.5 9L7.8 11.5L12.5 6.5" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <div class="tsi-outcome-text">
+            <strong>ROI מדיד בכל שלב</strong>
+            <span>דוחות ביצועים ברורים שמראים בדיוק מה עובד ומה מחזיר השקעה</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="tsi-cta-row">
+        <a href="#contact" class="btn-secondary tsi-btn">קבל ייעוץ אסטרטגי חינם <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+        <a href="#how-it-works" class="btn-primary tsi-btn">איך המערכת עובדת</a>
+      </div>
+    </div>
+
+    <!-- Illustration Column (END = LEFT in RTL) -->
+    <div class="tsi-diagram">
+      <div class="tsi-diagram-inner">
+        <!-- Pipeline Architecture Illustration -->
+        <div class="tsi-pipeline">
+
+          <!-- Traffic Sources Row -->
+          <div class="tsi-pipeline-row tsi-sources-row">
+            <div class="tsi-pipeline-label">מקורות תנועה</div>
+            <div class="tsi-sources">
+              <div class="tsi-source-chip tsi-chip-google">
+                <svg data-element-type="icon" data-icon-type="svg" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
+                Google Ads
+              </div>
+              <div class="tsi-source-chip tsi-chip-fb">
+                <svg data-element-type="icon" data-icon-type="svg" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"></path></svg>
+                Facebook Ads
+              </div>
+              <div class="tsi-source-chip tsi-chip-gbp">
+                <i class="fa-solid fa-location-dot" style="color:#B8FF3B; font-size:12px;" aria-hidden="true"></i>
+                Google Business
+              </div>
+            </div>
+          </div>
+
+          <!-- Arrow Down -->
+          <div class="tsi-arrow-connector" aria-hidden="true">
+            <div class="tsi-connector-line"></div>
+            <div class="tsi-connector-dot"></div>
+          </div>
+
+          <!-- Landing Page Node -->
+          <div class="tsi-pipeline-row">
+            <div class="tsi-pipeline-label">דף נחיתה</div>
+            <div class="tsi-node tsi-node-landing">
+              <i class="fa-solid fa-globe" aria-hidden="true"></i>
+              <span>אתר ממוטב להמרה</span>
+              <span class="tsi-node-badge">CRO</span>
+            </div>
+          </div>
+
+          <!-- Arrow Down -->
+          <div class="tsi-arrow-connector" aria-hidden="true">
+            <div class="tsi-connector-line"></div>
+            <div class="tsi-connector-dot"></div>
+          </div>
+
+          <!-- CRM Node -->
+          <div class="tsi-pipeline-row">
+            <div class="tsi-pipeline-label">ניהול לידים</div>
+            <div class="tsi-node tsi-node-crm">
+              <i class="fa-solid fa-database" aria-hidden="true"></i>
+              <span>CRM + ניתוב חכם</span>
+              <span class="tsi-node-badge tsi-badge-green">אוטומטי</span>
+            </div>
+          </div>
+
+          <!-- Arrow Down -->
+          <div class="tsi-arrow-connector" aria-hidden="true">
+            <div class="tsi-connector-line"></div>
+            <div class="tsi-connector-dot"></div>
+          </div>
+
+          <!-- Follow-up Node -->
+          <div class="tsi-pipeline-row">
+            <div class="tsi-pipeline-label">follow-up</div>
+            <div class="tsi-node tsi-node-followup">
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+              <span>אוטומציה ומעקב</span>
+              <span class="tsi-node-badge">SMS / Email</span>
+            </div>
+          </div>
+
+          <!-- Arrow Down -->
+          <div class="tsi-arrow-connector" aria-hidden="true">
+            <div class="tsi-connector-line"></div>
+            <div class="tsi-connector-dot"></div>
+          </div>
+
+          <!-- Reporting Node -->
+          <div class="tsi-pipeline-row">
+            <div class="tsi-pipeline-label">דיווח</div>
+            <div class="tsi-node tsi-node-report">
+              <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+              <span>דאשבורד ביצועים</span>
+              <span class="tsi-node-badge tsi-badge-cyan">ROI Live</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supporting image -->
+        <div class="tsi-img-wrapper">
+          <img data-placeholder="the-system-intro-image-1" data-context="A sleek dark-themed digital marketing performance dashboard showing pipeline architecture with traffic sources (Google Ads, Facebook Ads), CRM routing nodes, automation flows, and ROI reporting charts. Cyan and lime green accent colors on deep graphite background. Technical, data-driven, cinematic aesthetic for a performance marketing agency serving home services contractors." width="600" height="400" src="/assets/site-the-system-intro-image-1.webp" alt="מערכת ניהול לידים וביצועים של Share Digital">
+        </div>
+      </div>
+
+      <!-- Decorative cyan glow -->
+      <div class="tsi-glow-orb" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Bottom divider: fine-grid fade from dark into light -->
+  <div class="tsi-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tsi-grid-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0A0E14" stop-opacity="0"></stop>
+          <stop offset="100%" stop-color="#F5F7FA" stop-opacity="1"></stop>
+        </linearGradient>
+        <pattern id="tsi-fine-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="#F5F7FA" stroke="rgba(0,212,255,0.07)" stroke-width="0.5"></path>
+        </pattern>
+      </defs>
+      <rect width="1200" height="80" fill="url(#tsi-fine-grid)"></rect>
+      <rect width="1200" height="80" fill="url(#tsi-grid-fade)"></rect>
+    </svg>
+  </div>
+</section>
+
+<section class="the-system-services-section" data-layout-spec="המערכת-services" dir="rtl">
+  <div class="services-bg-dots" aria-hidden="true"></div>
+  <div class="services-container">
+    <div class="services-header">
+      <span class="services-eyebrow">מרכיבי המערכת</span>
+      <h2 class="services-title">חמישה מנועים. שכבת אינטגרציה אחת. מערכת הכנסות שלמה.</h2>
+      <p class="services-subtitle">כל רכיב במערכת Share Digital בנוי לבצע עבודה ספציפית — יחד הם יוצרים מנוע לידים שעובד 24/7, עוקב אחר כל שקל, ומגדיל את ההכנסות שלך באופן מדיד.</p>
+    </div>
+
+    <div class="services-grid">
+
+      <article class="service-card">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="4" width="24" height="16" rx="2" stroke="#00D4FF" stroke-width="1.5" fill="none"></rect>
+            <path d="M8 20v4M20 20v4M5 24h18" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"></path>
+            <path d="M7 13l4-4 3 3 4-5 3 3" stroke="#B8FF3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">אתר ממיר לידים</h3>
+          <p class="service-card-desc">לא אתר תדמיתי — אתר שנבנה סביב מסע הלקוח שלך. כל עמוד, כפתור ומשפט מתוכנן להמיר מבקרים ללידים בעלי כוונת רכישה גבוהה.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: שיפור יחס המרה ועלות-לליד נמוכה יותר</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="14" cy="14" r="10" stroke="#00D4FF" stroke-width="1.5" fill="none"></circle>
+            <path d="M10 14l2.5 2.5L18 10" stroke="#B8FF3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M14 4v2M14 22v2M4 14h2M22 14h2" stroke="#00D4FF" stroke-width="1.2" stroke-linecap="round" opacity="0.5"></path>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">Google Ads — לידים בכוונה גבוהה</h3>
+          <p class="service-card-desc">קמפיינים ממוקדי Google Local Service Ads ו-Search Ads שמגיעים ללקוחות ברגע שהם מחפשים את השירות שלך. תקציב שמנוהל על פי נתונים — לא ניחושים.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: לידים חמים עם כוונת רכישה מיידית</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="3" y="5" width="22" height="18" rx="2" stroke="#00D4FF" stroke-width="1.5" fill="none"></rect>
+            <path d="M3 10h22" stroke="#00D4FF" stroke-width="1.2" opacity="0.4"></path>
+            <circle cx="8" cy="7.5" r="1" fill="#00D4FF" opacity="0.5"></circle>
+            <circle cx="12" cy="7.5" r="1" fill="#00D4FF" opacity="0.5"></circle>
+            <path d="M8 16l3 3 7-7" stroke="#B8FF3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">Facebook Ads — סקייל מבוקר</h3>
+          <p class="service-card-desc">קמפיינים ב-Meta שמרחיבים את קהל הלקוחות שלך מעבר לחיפוש אורגני. אנחנו בונים משפכי פרסום שמזינים את ה-CRM בלידים איכותיים לאורך זמן.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: הרחבת נפח לידים בשליטה על עלות ההשגה</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6 8h16M6 14h10M6 20h7" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="22" cy="20" r="4" fill="none" stroke="#B8FF3B" stroke-width="1.5"></circle>
+            <path d="M20.5 20l1 1 2-2" stroke="#B8FF3B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">CRM ואוטומציית לידים</h3>
+          <p class="service-card-desc">מערכת ניהול לידים שמבטיחה שאף פנייה לא תיפול בין הכיסאות. מהרגע שליד נכנס — הוא מקבל מענה אוטומטי, נכנס לתהליך מעקב, ומסומן לפי שלב בצנרת.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: זמן תגובה מהיר יותר = יותר עסקאות סגורות</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 3C8.477 3 4 7.477 4 13s4.477 10 10 10 10-4.477 10-10S19.523 3 14 3z" stroke="#00D4FF" stroke-width="1.5" fill="none"></path>
+            <path d="M14 7v6l4 2" stroke="#B8FF3B" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="14" cy="13" r="1.5" fill="#00D4FF"></circle>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">Google Business Profile</h3>
+          <p class="service-card-desc">אופטימיזציה מלאה של פרופיל העסק ב-Google — כולל Google Local Services — כדי שהעסק שלך יופיע ראשון בחיפושים מקומיים ויבנה אמינות מיידית.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: נראות מקומית גבוהה יותר ולידים אורגניים חינמיים</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="service-card service-card--accent">
+        <div class="service-card-icon-wrap">
+          <svg data-element-type="icon" data-icon-type="svg" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="3" y="3" width="9" height="9" rx="1.5" stroke="#B8FF3B" stroke-width="1.5" fill="none"></rect>
+            <rect x="16" y="3" width="9" height="9" rx="1.5" stroke="#B8FF3B" stroke-width="1.5" fill="none"></rect>
+            <rect x="3" y="16" width="9" height="9" rx="1.5" stroke="#B8FF3B" stroke-width="1.5" fill="none"></rect>
+            <rect x="16" y="16" width="9" height="9" rx="1.5" stroke="#B8FF3B" stroke-width="1.5" fill="none"></rect>
+            <path d="M12 7.5h4M7.5 12v4M20.5 12v4M12 20.5h4" stroke="#00D4FF" stroke-width="1.2" stroke-linecap="round" opacity="0.7"></path>
+          </svg>
+        </div>
+        <div class="service-card-content">
+          <h3 class="service-card-title">דיווח ואטריביוציה מלאה</h3>
+          <p class="service-card-desc">שכבת האינטגרציה שמחברת את כל הרכיבים. דשבורד אחד שמראה מאיפה מגיע כל ליד, כמה עלה לייצר אותו, ומה היה שווי העסקה — כדי שתדע בדיוק מה עובד.</p>
+          <div class="service-card-impact">
+            <span class="impact-dot impact-dot--lime" aria-hidden="true"></span>
+            <span class="impact-text">השפעה: החלטות מבוססות נתונים, לא תחושות בטן</span>
+          </div>
+          <div class="integration-badge">שכבת האינטגרציה</div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <div class="services-divider-wrapper" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,80 L0,55 Q180,20 360,45 Q540,70 720,30 Q900,0 1080,40 Q1260,65 1440,50 L1440,80 Z" fill="#0A0E14"></path>
+    </svg>
+  </div>
+</section>
+
+<section class="the-system-benefits-section" data-layout-spec="המערכת-benefits" dir="rtl">
+  <!-- Dot grid background decoration -->
+  <div class="tsb-dot-grid" aria-hidden="true"></div>
+
+  <div class="tsb-container">
+    <!-- Asymmetric layout: text block START (right), panels END (left) -->
+    <div class="tsb-layout">
+
+      <!-- RIGHT: Heading + copy block -->
+      <div class="tsb-intro">
+        <span class="tsb-eyebrow">היתרון המשולב</span>
+        <h2 class="tsb-heading">מה קורה לעסק שלך<br>כשהמערכת מחוברת<br><span class="tsb-heading-accent">במלואה</span></h2>
+        <p class="tsb-body">רוב בעלי עסקים מקומיים מבזבזים תקציב על פרסום שלא ניתן למדוד. כשכל חלקי המערכת — פרסום, אתר, CRM ועוקב ביצועים — עובדים יחד, מקבלים תמונה מלאה: מאיפה הגיע הליד, כמה עלה, ומה הפך ללקוח משלם.</p>
+        <p class="tsb-body tsb-body-secondary">זה לא שיווק. זה מנוע הכנסות שעובד עבורך ברקע — עם נתונים, אוטומציה, ומדידה מדויקת בכל שלב.</p>
+        <div class="tsb-stat-row">
+          <div class="tsb-stat">
+            <span class="tsb-stat-num">3.2x</span>
+            <span class="tsb-stat-label">שיפור ממוצע ב-ROI</span>
+          </div>
+          <div class="tsb-stat-divider" aria-hidden="true"></div>
+          <div class="tsb-stat">
+            <span class="tsb-stat-num">-61%</span>
+            <span class="tsb-stat-label">עלות לליד מוסמך</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEFT: Four stacked benefit panels -->
+      <div class="tsb-panels">
+
+        <!-- Panel 1: Lead Quality -->
+        <article class="tsb-panel tsb-panel--offset-in">
+          <div class="tsb-panel-icon-wrap">
+            <svg data-element-type="icon" data-icon-type="svg" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="11" cy="11" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M7 11.5l2.5 2.5 5.5-5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="tsb-panel-content">
+            <div class="tsb-panel-header">
+              <h3 class="tsb-panel-title">איכות לידים גבוהה יותר</h3>
+              <span class="tsb-panel-badge">Lead Quality</span>
+            </div>
+            <p class="tsb-panel-desc">קמפיינים ב-Google Ads ו-Facebook Ads מכוונים לכוונת רכישה גבוהה בלבד. פחות פניות סרק, יותר לקוחות שמוכנים לשלם.</p>
+            <div class="tsb-panel-metric">
+              <span class="tsb-metric-bar"><span class="tsb-metric-fill" style="width:82%"></span></span>
+              <span class="tsb-metric-label">82% שיפור בהתאמת לידים</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 2: Attribution -->
+        <article class="tsb-panel tsb-panel--offset-out">
+          <div class="tsb-panel-icon-wrap">
+            <svg data-element-type="icon" data-icon-type="svg" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M3 19l4-8 4 4 4-10 4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="tsb-panel-content">
+            <div class="tsb-panel-header">
+              <h3 class="tsb-panel-title">ייחוס ברור ומדויק</h3>
+              <span class="tsb-panel-badge">Attribution</span>
+            </div>
+            <p class="tsb-panel-desc">כל ליד מתויג למקורו — Google Ads, Local Service Ads, פייסבוק, או אורגני. אתה יודע בדיוק מה עובד ולמה.</p>
+            <div class="tsb-panel-metric">
+              <span class="tsb-metric-bar"><span class="tsb-metric-fill tsb-metric-fill--green" style="width:95%"></span></span>
+              <span class="tsb-metric-label">95% כיסוי מקורות תנועה</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 3: Follow-up Speed -->
+        <article class="tsb-panel tsb-panel--offset-in">
+          <div class="tsb-panel-icon-wrap">
+            <svg data-element-type="icon" data-icon-type="svg" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="11" cy="11" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M11 6v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="tsb-panel-content">
+            <div class="tsb-panel-header">
+              <h3 class="tsb-panel-title">מעקב מהיר יותר</h3>
+              <span class="tsb-panel-badge">Follow-Up Speed</span>
+            </div>
+            <p class="tsb-panel-desc">מערכת ה-CRM שלנו מפעילה תגובה אוטומטית תוך דקות מקבלת הליד. לא עוד לידים שמתקררים בגלל מענה איטי.</p>
+            <div class="tsb-panel-metric">
+              <span class="tsb-metric-bar"><span class="tsb-metric-fill tsb-metric-fill--coral" style="width:68%"></span></span>
+              <span class="tsb-metric-label">68% יותר לידים שהופכים לפגישות</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 4: Scalable Acquisition -->
+        <article class="tsb-panel tsb-panel--offset-out">
+          <div class="tsb-panel-icon-wrap">
+            <svg data-element-type="icon" data-icon-type="svg" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="14" width="4" height="6" rx="1" stroke="currentColor" stroke-width="1.5"></rect>
+              <rect x="9" y="9" width="4" height="11" rx="1" stroke="currentColor" stroke-width="1.5"></rect>
+              <rect x="16" y="4" width="4" height="16" rx="1" stroke="currentColor" stroke-width="1.5"></rect>
+            </svg>
+          </div>
+          <div class="tsb-panel-content">
+            <div class="tsb-panel-header">
+              <h3 class="tsb-panel-title">רכישת לקוחות בקנה מידה</h3>
+              <span class="tsb-panel-badge">Scalable Growth</span>
+            </div>
+            <p class="tsb-panel-desc">כשיש לך נתונים אמינים, ניתן להגדיל תקציב בביטחון. מערכת lead generation לקבלנים ועסקי שירות שגדלה איתך — בלי לשבור את העלות לרכישה.</p>
+            <div class="tsb-panel-metric">
+              <span class="tsb-metric-bar"><span class="tsb-metric-fill" style="width:74%"></span></span>
+              <span class="tsb-metric-label">74% מהלקוחות מכפילים תקציב תוך 90 יום</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom stepped divider transition to light section -->
+  <div class="tsb-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,80 L0,50 L200,50 L200,35 L400,35 L400,50 L600,50 L600,30 L800,30 L800,50 L1000,50 L1000,40 L1200,40 L1200,80 Z" fill="var(--bg-light)"></path>
+      <!-- Coral pulse accent on the stepped line -->
+      <circle cx="600" cy="30" r="5" fill="var(--accent)" opacity="0.85"></circle>
+      <circle cx="600" cy="30" r="9" fill="var(--accent)" opacity="0.25"></circle>
+    </svg>
+  </div>
+</section>
+
+<section class="the-system-comparison-section" data-layout-spec="המערכת-comparison" dir="rtl">
+  <div class="comparison-container">
+
+    <!-- Section Header -->
+    <div class="comparison-header">
+      <span class="comparison-eyebrow">השוואה ישירה</span>
+      <h2 class="comparison-title">סוכנות שיווק רגילה<br><span class="comparison-title-vs">לעומת</span> מערכת הכנסות שלמה</h2>
+      <p class="comparison-subtitle">רוב העסקים מבזבזים תקציב על ערוצים מנותקים שלא מתקשרים זה עם זה. מערכת Share Digital בנויה כדי לייצר הכנסה — לא רק לידים.</p>
+    </div>
+
+    <!-- Column Headers -->
+    <div class="comparison-table">
+      <div class="comparison-col-headers">
+        <div class="col-header col-agency">
+          <div class="col-header-icon">
+            <svg data-no-icon-edit="true" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="col-header-label">סוכנות שיווק רגילה</div>
+            <div class="col-header-sub">הגישה הישנה</div>
+          </div>
+        </div>
+        <div class="col-header col-system">
+          <div class="col-header-icon system-icon">
+            <svg data-no-icon-edit="true" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="col-header-label">מערכת Share Digital</div>
+            <div class="col-header-sub">מנוע הכנסות מלא</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 1: Reporting -->
+      <div class="comparison-row">
+        <div class="row-category">
+          <span class="row-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="10" width="3" height="6" rx="1" fill="currentColor" opacity="0.7"></rect>
+              <rect x="7.5" y="6" width="3" height="10" rx="1" fill="currentColor" opacity="0.85"></rect>
+              <rect x="13" y="2" width="3" height="14" rx="1" fill="currentColor"></rect>
+            </svg>
+          </span>
+          <span class="row-label">דיווח ושקיפות</span>
+        </div>
+        <div class="row-cells">
+          <div class="cell cell-agency">
+            <span class="cell-badge badge-bad">בעיה</span>
+            <p>דוחות PDF חודשיים עם מספרים כלליים. אין נראות בזמן אמת על מה עובד ומה לא.</p>
+          </div>
+          <div class="cell cell-system">
+            <span class="cell-badge badge-good">פתרון</span>
+            <p>דאשבורד חי ומחובר — ראה כל ליד, כל שיחה, וכל המרה בזמן אמת. מעקב מלא על ה-ROI.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Follow-up Infrastructure -->
+      <div class="comparison-row">
+        <div class="row-category">
+          <span class="row-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 4h12a1 1 0 011 1v7a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+              <path d="M2 5l7 5 7-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span class="row-label">מעקב אחר לידים</span>
+        </div>
+        <div class="row-cells">
+          <div class="cell cell-agency">
+            <span class="cell-badge badge-bad">בעיה</span>
+            <p>הליד נכנס — ואז נעלם. אין מערכת CRM, אין אוטומציה, ואין מי שעוקב אחרי לידים שלא הגיבו.</p>
+          </div>
+          <div class="cell cell-system">
+            <span class="cell-badge badge-good">פתרון</span>
+            <p>CRM מובנה עם אוטומציה מלאה: SMS, אימייל ומעקב אוטומטי על כל ליד — עד שהוא הופך ללקוח.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Platform Integration -->
+      <div class="comparison-row">
+        <div class="row-category">
+          <span class="row-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="4" cy="9" r="2" stroke="currentColor" stroke-width="1.5" fill="none"></circle>
+              <circle cx="14" cy="4" r="2" stroke="currentColor" stroke-width="1.5" fill="none"></circle>
+              <circle cx="14" cy="14" r="2" stroke="currentColor" stroke-width="1.5" fill="none"></circle>
+              <path d="M6 9h3m2-3.5L9 8m2 2l-2 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <span class="row-label">אינטגרציה בין ערוצים</span>
+        </div>
+        <div class="row-cells">
+          <div class="cell cell-agency">
+            <span class="cell-badge badge-bad">בעיה</span>
+            <p>Google Ads, Facebook Ads ואתר האינטרנט עובדים בנפרד. אין תמונה אחת מלוכדת של הביצועים.</p>
+          </div>
+          <div class="cell cell-system">
+            <span class="cell-badge badge-good">פתרון</span>
+            <p>כל הערוצים — Google Ads, Facebook Ads, אתר, CRM ו-Google Business Profile — מחוברים ומדווחים לנקודה אחת.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: Business Outcomes -->
+      <div class="comparison-row">
+        <div class="row-category">
+          <span class="row-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 14l4-4 3 3 5-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              <circle cx="15" cy="6" r="1.5" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span class="row-label">תוצאות עסקיות</span>
+        </div>
+        <div class="row-cells">
+          <div class="cell cell-agency">
+            <span class="cell-badge badge-bad">בעיה</span>
+            <p>מדדי יהירות: קליקים, חשיפות, ו"מודעות למותג". קשה לדעת כמה הכנסה באמת הגיעה מהשיווק.</p>
+          </div>
+          <div class="cell cell-system">
+            <span class="cell-badge badge-good">פתרון</span>
+            <p>אופטימיזציה מוכוונת הכנסה בלבד: עלות לליד, עלות לעסקה סגורה, ו-ROI מדיד על כל שקל שהושקע.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 5: Website Strategy -->
+      <div class="comparison-row">
+        <div class="row-category">
+          <span class="row-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"></rect>
+              <path d="M2 7h14" stroke="currentColor" stroke-width="1.5"></path>
+              <circle cx="5" cy="5" r="0.75" fill="currentColor"></circle>
+              <circle cx="8" cy="5" r="0.75" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span class="row-label">אתר ודפי נחיתה</span>
+        </div>
+        <div class="row-cells">
+          <div class="cell cell-agency">
+            <span class="cell-badge badge-bad">בעיה</span>
+            <p>אתר שנבנה פעם אחת ונשכח. לא מותאם להמרות, לא מעקב, ולא מחובר לקמפיינים.</p>
+          </div>
+          <div class="cell cell-system">
+            <span class="cell-badge badge-good">פתרון</span>
+            <p>אתר ממוטב להמרות שנבנה כחלק מהמערכת — עם מעקב מלא, A/B testing ואינטגרציה מלאה עם כל הקמפיינים.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- End Table -->
+
+    <!-- Bottom CTA strip -->
+    <div class="comparison-cta-strip">
+      <p class="cta-strip-text">מוכן לעבור ממערכת מנותקת למנוע הכנסות שעובד?</p>
+      <a href="/contact" class="btn-secondary comparison-cta-btn">קבע שיחת אסטרטגיה <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+    </div>
+
+  </div>
+
+  <!-- Bottom Divider: cyan-to-dark sweep -->
+  <div class="comparison-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="divGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.18"></stop>
+          <stop offset="50%" stop-color="#00D4FF" stop-opacity="0.06"></stop>
+          <stop offset="100%" stop-color="#111315" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M0,80 L0,32 Q120,18 240,28 T480,22 Q600,16 720,26 T960,20 Q1080,14 1200,24 L1200,80 Z" fill="#0A0E14"></path>
+      <path d="M0,80 L0,32 Q120,18 240,28 T480,22 Q600,16 720,26 T960,20 Q1080,14 1200,24 L1200,80 Z" fill="#0A0E14" opacity="0.5"></path>
+    </svg>
+  </div>
+
+</section>
+
+<section class="the-system-closing-section" data-layout-spec="המערכת-closing" dir="rtl">
+  <!-- Dot grid background decoration -->
+  <div class="closing-dot-grid" aria-hidden="true"></div>
+
+  <!-- Cyan glow orb decoration -->
+  <div class="closing-glow-orb" aria-hidden="true"></div>
+
+  <div class="closing-container">
+
+    <!-- Main CTA Block -->
+    <div class="closing-cta-block">
+      <div class="closing-eyebrow">מוכנים לצמוח?</div>
+      <h2 class="closing-heading">בואו נדון בשוק שלכם,<br>בהצעה שלכם, ובזרם הלידים הנוכחי</h2>
+      <p class="closing-body">הצעד הבא הוא שיחת אסטרטגיה — לא פגישת מכירה. נבין יחד איפה אתם עומדים, מה עובד, ומה צריך לשנות כדי לבנות מערכת שמייצרת הכנסה צפויה וניתנת למדידה.</p>
+      <a href="/contact" class="btn-secondary closing-cta-btn">
+        <span>קבעו שיחת אסטרטגיה</span>
+        <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </a>
+    </div>
+
+    <!-- Divider line -->
+    <div class="closing-divider" aria-hidden="true">
+      <span class="closing-divider-line"></span>
+    </div>
+
+    <!-- Credibility Row -->
+    <div class="closing-credibility-row">
+      <div class="closing-cred-item">
+        <span class="cred-icon">
+          <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </span>
+        <span class="cred-text">ללא התחייבות ארוכת טווח</span>
+      </div>
+      <div class="closing-cred-separator" aria-hidden="true"></div>
+      <div class="closing-cred-item">
+        <span class="cred-icon">
+          <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </span>
+        <span class="cred-text">מדידה ושקיפות מלאה</span>
+      </div>
+      <div class="closing-cred-separator" aria-hidden="true"></div>
+      <div class="closing-cred-item">
+        <span class="cred-icon">
+          <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </span>
+        <span class="cred-text">לידים ראשונים תוך 7 ימים</span>
+      </div>
+      <div class="closing-cred-separator" aria-hidden="true"></div>
+      <div class="closing-cred-item">
+        <span class="cred-icon">
+          <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </span>
+        <span class="cred-text">מערכת CRM ומעקב מלאים</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+  </main>
+  
+  <footer class="site-footer" dir="rtl">
+  <div class="footer-inner">
+    <div class="footer-top">
+
+      <!-- Column 1: Company Info -->
+      <div class="footer-col footer-brand">
+        <a href="/" class="footer-logo-link">
+          <img src="/assets/share-digital-digital-marketing-performance-marketing-logo.webp" alt="Share Digital" class="logo">
+        </a>
+        <p class="footer-tagline">מערכת צמיחה מלאה לעסקים מקומיים. לא סוכנות — מנוע הכנסות.</p>
+        <div class="footer-social">
+          <a href="[facebook_handle]" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="[instagram_handle]" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="[whatsapp_handle]" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+
+      <!-- Column 2: Quick Links -->
+      <div class="footer-col">
+        <h4 class="footer-heading"><span class="heading-accent"></span>ניווט מהיר</h4>
+        <ul class="footer-links">
+          <li><a href="/">דף הבית</a></li>
+          <li><a href="/the-system">המערכת</a></li>
+          <li><a href="/results">תוצאות</a></li>
+          <li><a href="/contact">צור קשר</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Contact Info -->
+      <div class="footer-col">
+        <h4 class="footer-heading"><span class="heading-accent"></span>יצירת קשר</h4>
+        <ul class="footer-contact">
+          <li>
+            <span class="contact-icon"><i class="fas fa-envelope"></i></span>
+            <span class="contact-text"><a href="mailto:[business_email]">[business_email]</a></span>
+          </li>
+          <li>
+            <span class="contact-icon"><i class="fas fa-phone"></i></span>
+            <span class="contact-text"><a href="tel:[business_phone]">[business_phone]</a></span>
+          </li>
+          <li><a href="/"><span class="contact-icon"><i class="fas fa-map-marker-alt"></i></span>
+            <span class="contact-text">[business_address]</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: CTA Block -->
+      <div class="footer-col footer-cta-col">
+        <h4 class="footer-heading"><span class="heading-accent"></span>מוכן לצמוח?</h4>
+        <p class="footer-cta-text">קבע שיחת אסטרטגיה חינם וגלה איך המערכת שלנו עובדת עבורך.</p>
+        <a href="/contact" class="footer-cta-btn">קבע שיחה עכשיו</a>
+        <div class="footer-badge">
+          <span class="badge-dot"></span>
+          <span class="badge-label">מקבלים לקוחות חדשים</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Share Digital. כל הזכויות שמורות.</p>
+      <div class="footer-legal">
+        <a href="/privacy">מדיניות פרטיות</a>
+        <span class="legal-sep"></span>
+        <a href="/terms">תנאי שימוש</a>
+        <span class="legal-sep"></span>
+        <a href="/accessibility">נגישות</a>
+        <span class="legal-sep"></span>
+        <a href="https://zappy5.com" target="_blank" class="zappy-attribution">נוצר באמצעות Zappy</a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+  
+  <a href="https://wa.me/[whatsapp_handle]" class="whatsapp-float" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  
+  <div data-integration="accessibility:toolbar"></div>
+
+    <script src="/script.js"></script>
+
+    <script id="zappy-mobile-submenu-script">
+    (function() {
+      function initMobileSubmenuToggles() {
+        if (window.innerWidth > 768) {
+          document.querySelectorAll('.mobile-submenu-toggle').forEach(function(btn) { btn.remove(); });
+          document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) { menu.classList.remove('mobile-expanded'); });
+          return;
+        }
+        var items = document.querySelectorAll('.nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu)');
+        items.forEach(function(li) {
+          if (li.querySelector('.mobile-submenu-toggle')) return;
+          var submenu = li.querySelector('.sub-menu');
+          var parentLink = li.querySelector(':scope > a');
+          if (!submenu || !parentLink) return;
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'mobile-submenu-toggle';
+          toggleBtn.setAttribute('aria-label', 'Toggle submenu');
+          toggleBtn.setAttribute('type', 'button');
+          parentLink.insertAdjacentElement('afterend', toggleBtn);
+          toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) {
+              if (menu !== submenu) { menu.classList.remove('mobile-expanded'); var t = menu.parentElement.querySelector('.mobile-submenu-toggle'); if(t) t.classList.remove('expanded'); }
+            });
+            submenu.classList.toggle('mobile-expanded');
+            toggleBtn.classList.toggle('expanded');
+          });
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileSubmenuToggles); }
+      else { initMobileSubmenuToggles(); }
+      var resizeTimer; window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(initMobileSubmenuToggles, 250); });
+      // Re-initialize when mobile menu becomes visible (MutationObserver)
+      var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'attributes') {
+            var target = mutation.target;
+            if (target.classList && (target.classList.contains('active') || target.classList.contains('open'))) {
+              setTimeout(initMobileSubmenuToggles, 100);
+            }
+          }
+        });
+      });
+      setTimeout(function() {
+        document.querySelectorAll('.mobile-menu, .nav-menu, #navMenu, nav').forEach(function(menu) {
+          observer.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+      }, 500);
+    })();
+    </script>
+
+    <script id="zappy-navbar-scroll-effect">
+    (function(){
+      var nb=document.querySelector('nav.navbar,.navbar:not(.zappy-catalog-menu)');
+      var cm=document.querySelector('.zappy-catalog-menu,#zappy-catalog-menu');
+      if(!nb)return;
+      var fb='rgba(245,247,250,0.85)';
+      var th=60;
+      var rs=getComputedStyle(document.documentElement);
+      var td=rs.getPropertyValue('--text-dark').trim()||'#1a1a1a';
+      var tl=rs.getPropertyValue('--text-light').trim()||'#ffffff';
+      var st=true?td:tl;
+      nb.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease,box-shadow 0.3s ease';
+      if(cm)cm.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease';
+      var neSel='a,.navbar-brand,.navbar-brand a,.dropdown-toggle,.mobile-toggle,.phone-header-btn,.mobile-hamburger-btn,.mobile-close-btn,.mobile-submenu-toggle,.nav-link';
+      var skipCls=['cart-link','login-link','nav-search-toggle','search-toggle'];
+      function sTC(c,clr){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){var sk=false;if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu')){sk=true;}for(var j=0;j<skipCls.length;j++){if(els[i].classList.contains(skipCls[j])){sk=true;break;}}if(!sk)els[i].style.setProperty('color',clr,'important');}}
+      function cTC(c){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu'))continue;els[i].style.removeProperty('color');}}
+      function applyScrolled(){
+        nb.classList.add('scrolled');
+        if(window.innerWidth>768){
+          nb.style.setProperty('--frosted-text',st);
+          nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('background-color',fb,'important');
+          nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+        }
+        if(cm){cm.classList.add('scrolled');if(window.innerWidth>768){cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}}
+      }
+      function onS(){
+        if(window._zappyNavNoDarkHero) return;
+        if(window.innerWidth<=768){nb.classList.remove('scrolled');cTC(nb);if(cm){cm.classList.remove('scrolled');cTC(cm);}return;}
+        var y=window.scrollY||window.pageYOffset;
+        if(y>th){
+          nb.classList.add('scrolled');nb.style.setProperty('background-color',fb,'important');nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('--frosted-text',st);nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+          if(cm){cm.classList.add('scrolled');cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}
+        }else{
+          nb.classList.remove('scrolled');nb.style.setProperty('background-color','transparent','important');nb.style.removeProperty('background-image');
+          nb.style.removeProperty('--frosted-text');nb.style.backdropFilter='none';nb.style.webkitBackdropFilter='none';nb.style.boxShadow='none';
+          cTC(nb);
+          if(cm){cm.classList.remove('scrolled');cm.style.setProperty('background','transparent','important');cm.style.setProperty('backdrop-filter','none','important');cm.style.setProperty('-webkit-backdrop-filter','none','important');cTC(cm);}
+        }
+      }
+      function sLum(rv,gv,bv){rv/=255;gv/=255;bv/=255;rv=rv<=0.03928?rv/12.92:Math.pow((rv+0.055)/1.055,2.4);gv=gv<=0.03928?gv/12.92:Math.pow((gv+0.055)/1.055,2.4);bv=bv<=0.03928?bv/12.92:Math.pow((bv+0.055)/1.055,2.4);return 0.2126*rv+0.7152*gv+0.0722*bv;}
+      window.addEventListener('scroll',onS,{passive:true});
+      window.addEventListener('resize',onS,{passive:true});
+      onS();
+      var heroEl=document.querySelector('section[class*="hero"],[data-hero-type],main>section:first-child');
+      var hasDH=false;
+      if(heroEl){var hCs=getComputedStyle(heroEl);var hBI=hCs.backgroundImage;if(hBI&&hBI!=='none'){if(hBI.indexOf('url(')!==-1){var hM2=hCs.backgroundColor.match(/\d+/g);if(hM2&&hM2.length>=3){hasDH=sLum(parseInt(hM2[0]),parseInt(hM2[1]),parseInt(hM2[2]))<0.4;}else{hasDH=true;}}else if(hBI.indexOf('gradient')!==-1){var cM=hBI.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g);if(cM&&cM.length>0){var tLm=0;for(var ci=0;ci<cM.length;ci++){var pts=cM[ci].match(/\d+/g);tLm+=sLum(parseInt(pts[0]),parseInt(pts[1]),parseInt(pts[2]));}hasDH=(tLm/cM.length)<0.4;}else{hasDH=true;}}else{hasDH=true;}}else{var hM=hCs.backgroundColor.match(/\d+/g);if(hM&&hM.length>=3){hasDH=sLum(parseInt(hM[0]),parseInt(hM[1]),parseInt(hM[2]))<0.4;}}}
+      if(!hasDH){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS);applyScrolled();window._zappyNavNoDarkHero=true;}
+    })();
+    </script>
+</body>
+</html>

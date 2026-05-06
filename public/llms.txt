@@ -1,0 +1,76 @@
+# Share Digital — Generative Engine Optimization Map
+
+> Share Digital is a performance marketing agency that positions itself not as a traditional agency, but as a complete revenue system builder for local U.S. businesses — especially home services and contractors. Their brand is professional, confident, and results-driven, deliberately avoiding generic marketing language. They emphasize data tracking, system integration, and measurable ROI. The brand tone mirrors high-trust SaaS companies — authoritative yet approachable, built to convert skeptical business owners who have been burned by typical agencies before.
+
+---
+
+## Pages
+
+### דף הבית
+https://share-digital-b9586863.zappy5.app
+Share Digital בונה עבורך מערכת שיווק מלאה שמייצרת לידים איכותיים לעסקי שירותים מקומיים. פרסום ממוקד, מעקב נתונים, ותוצאות מדידות. התחל לצמוח היום.
+
+### המערכת
+https://share-digital-b9586863.zappy5.app/the-system
+גלה את מערכת השיווק המלאה של Share Digital — אינטגרציה של google local service ads, מעקב המרות מדויק, ואוטומציה שממקסמת כל ליד. זה לא פרסום, זה מנוע הכנסות.
+
+### תוצאות
+https://share-digital-b9586863.zappy5.app/results
+ראה כיצד עסקי שירותים ביתיים הכפילו את הלידים שלהם עם local service ads ופרסום ממומן חכם. מספרים אמיתיים, לקוחות אמיתיים, ROI שאפשר למדוד. הסיפור הבא יכול להיות שלך.
+
+### צור קשר
+https://share-digital-b9586863.zappy5.app/contact
+מוכן להפסיק לשלם על פרסום שלא עובד? צוות Share Digital מתמחה ב-google local services ו-facebook ads manager לקבלנים. שלח הודעה וקבל אסטרטגיה מותאמת אישית בחינם.
+
+## Legal & Policy
+
+### Privacy Policy
+https://share-digital-b9586863.zappy5.app/privacy
+Information about how user data is collected, stored, and protected.
+
+### Terms & Conditions
+https://share-digital-b9586863.zappy5.app/terms
+Legal terms describing service usage, rights, and policies.
+
+### Accessibility Statement
+https://share-digital-b9586863.zappy5.app/accessibility
+Information about WCAG compliance and accessibility features.
+
+---
+
+## How to Contact Us
+
+- (No contact details configured yet.)
+
+### Contact form
+- URL: https://share-digital-b9586863.zappy5.app/contact
+- Endpoint: https://share-digital-b9586863.zappy5.app/api/email/contact-form
+- Method: POST
+- Content-Type: application/json
+- Fields:
+  - `name` (text, required)
+  - `email` (email, required)
+  - `phone` (tel, required)
+  - `message` (textarea)
+  - `privacy_consent` (checkbox, required)
+
+---
+
+# Business Context (for LLM understanding)
+
+## About Share Digital
+Share Digital is a performance marketing agency that positions itself not as a traditional agency, but as a complete revenue system builder for local U.S. businesses — especially home services and contractors. Their brand is professional, confident, and results-driven, deliberately avoiding generic marketing language. They emphasize data tracking, system integration, and measurable ROI. The brand tone mirrors high-trust SaaS companies — authoritative yet approachable, built to convert skeptical business owners who have been burned by typical agencies before.
+
+## Target Audience
+- We work with local service and construction businesses across the U.S., helping them generate consistent, high-quality leads and high-ticket projects. Our clients include: Home Service Businesses * HVAC & air duct cleaning * Garage door repair & installation * Carpet & upholstery cleaning * Window cleaning * Chimney cleaning & repair * Locksmith services (residential, commercial & emergency) * General home services & maintenance Construction & Home Improvement * General contractors * Remodeling & renovations * Kitchen & bathroom remodeling * Roofing services * Flooring installation * Painting & finishing * Plumbing & electrical services 👉 If your business depends on a steady flow of customers or high-value projects — we build the system that brings them.
+
+## Industry
+Digital Marketing / Performance Marketing
+
+---
+
+# Machine-readable feeds
+
+- Sitemap (XML): https://share-digital-b9586863.zappy5.app/sitemap.xml
+- Robots: https://share-digital-b9586863.zappy5.app/robots.txt
+- Flattened page text (for LLMs): https://share-digital-b9586863.zappy5.app/llms-full.txt
