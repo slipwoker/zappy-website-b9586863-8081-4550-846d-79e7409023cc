@@ -2,13 +2,13 @@
 
 Share Digital is a performance marketing agency that positions itself not as a traditional agency, but as a complete revenue system builder for local U.S. businesses — especially home services and contractors. Their brand is professional, confident, and results-driven, deliberately avoiding generic marketing language. They emphasize data tracking, system integration, and measurable ROI. The brand tone mirrors high-trust SaaS companies — authoritative yet approachable, built to convert skeptical business owners who have been burned by typical agencies before.
 
-Source: https://share-digital-b9586863.zappy5.app
+Source: https://example.com
 
 ---
 
 ## facebook ads manager — Share Digital
 
-URL: https://share-digital-b9586863.zappy5.app
+URL: https://example.com
 Description: Share Digital בונה עבורך מערכת שיווק מלאה שמייצרת לידים איכותיים לעסקי שירותים מקומיים. פרסום ממוקד, מעקב נתונים, ותוצאות מדידות. התחל לצמוח היום.
 
 facebook ads manager — Share Digital
@@ -649,7 +649,7 @@ Google Ads ו-Local Service Ads שמביאים לקוחות עם כוונת רכ
 
 ## המערכת שמחליפה את הסוכנות הרגילה — Share Digital
 
-URL: https://share-digital-b9586863.zappy5.app/the-system
+URL: https://example.com/the-system
 Description: גלה את מערכת השיווק המלאה של Share Digital — אינטגרציה של google local service ads, מעקב המרות מדויק, ואוטומציה שממקסמת כל ליד. זה לא פרסום, זה מנוע הכנסות.
 
 המערכת שמחליפה את הסוכנות הרגילה — Share Digital
@@ -1446,7 +1446,7 @@ Google Ads, Facebook Ads ואתר האינטרנט עובדים בנפרד. אי
 
 ## תוצאות אמיתיות מקבלנים שהפסיקו לבזבז — Share Digital
 
-URL: https://share-digital-b9586863.zappy5.app/results
+URL: https://example.com/results
 Description: ראה כיצד עסקי שירותים ביתיים הכפילו את הלידים שלהם עם local service ads ופרסום ממומן חכם. מספרים אמיתיים, לקוחות אמיתיים, ROI שאפשר למדוד. הסיפור הבא יכול להיות שלך.
 
 תוצאות אמיתיות מקבלנים שהפסיקו לבזבז — Share Digital
@@ -2157,7 +2157,7 @@ CRM אוטומציה
 
 ## בנה את מנוע הלידים שלך — דבר איתנו — Share Digital
 
-URL: https://share-digital-b9586863.zappy5.app/contact
+URL: https://example.com/contact
 Description: מוכן להפסיק לשלם על פרסום שלא עובד? צוות Share Digital מתמחה ב-google local services ו-facebook ads manager לקבלנים. שלח הודעה וקבל אסטרטגיה מותאמת אישית בחינם.
 
 בנה את מנוע הלידים שלך — דבר איתנו — Share Digital
@@ -2688,7 +2688,7 @@ WhatsApp
 
 ## מדיניות פרטיות
 
-URL: https://share-digital-b9586863.zappy5.app/privacy
+URL: https://example.com/privacy
 Description: מדיניות הפרטיות שלנו - כיצד אנו אוספים, משתמשים ומגנים על המידע שלכם
 
 מדיניות פרטיות
@@ -2950,7 +2950,7 @@ Share Digital ("החברה", "אנו", "שלנו") מחויבת להגן על פ
 
 ## הצהרת נגישות
 
-URL: https://share-digital-b9586863.zappy5.app/accessibility
+URL: https://example.com/accessibility
 Description: הצהרת הנגישות שלנו - מחויבותנו לנגישות דיגיטלית
 
 הצהרת נגישות
@@ -3221,7 +3221,7 @@ Share Digital מחויבת להנגיש את השירותים לכלל הציב�
 
 ## תנאי שימוש
 
-URL: https://share-digital-b9586863.zappy5.app/terms
+URL: https://example.com/terms
 Description: תנאי השימוש באתר - הזכויות והחובות של המשתמשים
 
 תנאי שימוש
